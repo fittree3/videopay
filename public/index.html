@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>WebLens Studio</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#0b1220;color:#e8eef8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 0%,#1b3150 0,transparent 38%),#0b1220}
+main{width:min(920px,calc(100% - 32px));margin:48px auto}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#4f8cff,#8b5cf6);display:grid;place-items:center;font-size:22px;font-weight:800}
+h1{font-size:clamp(28px,5vw,42px);margin:26px 0 8px}p{color:#aebbd0;line-height:1.65}.panel{margin-top:26px;padding:24px;border:1px solid #2b3b54;border-radius:20px;background:#111c2e;box-shadow:0 20px 60px #0004}
+label{display:block;font-weight:650;margin-bottom:10px}input{width:100%;padding:15px;border-radius:12px;border:1px solid #40516c;background:#0b1423;color:white;font-size:16px}
+button{margin-top:14px;border:0;border-radius:12px;padding:13px 20px;background:#4f8cff;color:white;font-weight:700;font-size:15px;cursor:pointer}button:hover{filter:brightness(1.1)}
+#status{margin-top:18px;padding:14px;border-radius:12px;background:#0b1423;color:#c5d3e8;overflow-wrap:anywhere}.viewer{margin-top:16px;display:none}.viewer video,.viewer iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#05080e}
+.note{font-size:13px;color:#8fa1bc;margin-top:16px}.pill{display:inline-block;border:1px solid #344864;border-radius:99px;padding:4px 9px;font-size:12px;color:#bcd0ef}
+</style>
+</head>
+<body><main>
+<div class="brand"><div class="logo">W</div><div><strong>WebLens Studio</strong><div class="pill">Public preview</div></div></div>
+<h1>ตรวจสอบและเปิดลิงก์วิดีโอ</h1>
+<p>วางลิงก์วิดีโอจากเว็บไซต์ทั่วไป, Google Drive หรือ Google Photos เพื่อทดลองเปิดดูในหน้าเดียว</p>
+<section class="panel">
+<label for="url">ลิงก์วิดีโอ</label>
+<input id="url" type="url" placeholder="https://...">
+<button id="open">ตรวจสอบและเปิดวิดีโอ</button>
+<div id="status" role="status">พร้อมใช้งาน — วางลิงก์แล้วกดปุ่ม</div>
+<div class="viewer" id="viewer"><video id="video" controls playsinline></video><iframe id="frame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+<p class="note">หมายเหตุ: บางเว็บไซต์จำกัดการฝังวิดีโอหรือจำเป็นต้องเข้าสู่ระบบ ลิงก์ Google Photos อาจต้องเปิดในแท็บใหม่ และระบบนี้ไม่ข้ามการป้องกันหรือสิทธิ์การเข้าถึงของเว็บไซต์</p>
+</section>
+</main>
+<script>
+const input=document.getElementById("url"),status=document.getElementById("status"),viewer=document.getElementById("viewer"),video=document.getElementById("video"),frame=document.getElementById("frame");
+function reset(){video.pause();video.removeAttribute("src");video.load();frame.removeAttribute("src");video.style.display="none";frame.style.display="none";viewer.style.display="none"}
+function driveId(u){try{const x=new URL(u);if(!x.hostname.endsWith("google.com")&&!x.hostname.endsWith("googleusercontent.com"))return null;return x.pathname.match(/\/file\/d\/([^/]+)/)?.[1]||x.searchParams.get("id")}catch{return null}}
+document.getElementById("open").addEventListener("click",()=>{
+ reset();let raw=input.value.trim();if(!raw){status.textContent="กรุณาวางลิงก์ก่อน";return}
+ let u;try{u=new URL(raw);if(!["http:","https:"].includes(u.protocol))throw 0}catch{status.textContent="ลิงก์ไม่ถูกต้อง กรุณาใช้ URL ที่ขึ้นต้นด้วย https://";return}
+ const host=u.hostname.toLowerCase();
+ if(host==="drive.google.com"||host.endsWith(".drive.google.com")){
+  const id=driveId(u);if(!id){status.textContent="ไม่พบรหัสไฟล์ Google Drive ในลิงก์นี้";return}
+  frame.src="https://drive.google.com/file/d/"+encodeURIComponent(id)+"/preview";frame.style.display="block";viewer.style.display="block";status.textContent="เปิดตัวอย่าง Google Drive แล้ว — ต้องตั้งค่าสิทธิ์ไฟล์ให้ผู้ที่มีลิงก์ดูได้";
+ }else if(host==="photos.google.com"||host.endsWith(".photos.google.com")){
+  status.textContent="Google Photos ไม่รองรับการฝังทุกลิงก์จากภายนอก กำลังเปิดลิงก์ต้นฉบับในแท็บใหม่";window.open(u.href,"_blank","noopener,noreferrer");
+ }else if(/\.(mp4|webm|ogg|m4v)(\?|$)/i.test(u.pathname+u.search)){
+  video.src=u.href;video.style.display="block";viewer.style.display="block";status.textContent="พบลิงก์ไฟล์วิดีโอโดยตรง";video.load();
+ }else{
+  frame.src=u.href;frame.style.display="block";viewer.style.display="block";status.textContent="เปิดหน้าเว็บในกรอบตัวอย่างแล้ว หากเว็บไซต์ไม่อนุญาตให้ฝัง ให้เปิดลิงก์ต้นฉบับโดยตรง";
+ }
+});
+input.addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("open").click()});
+</script></body></html>
