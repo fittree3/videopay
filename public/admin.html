@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WebLens Studio | หลังบ้าน</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e8eef8;font:15px system-ui,sans-serif}.wrap{max-width:850px;margin:42px auto;padding:0 18px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.muted{color:#a9b8ce}.card{margin-top:18px;padding:20px;border:1px solid #2c3b52;background:#111c2e;border-radius:16px}.status{font-weight:700}.ok{color:#4ade80}.bad{color:#fb7185}a,button{display:inline-block;color:#fff;background:#376fe5;text-decoration:none;border:0;border-radius:10px;padding:11px 15px;font-weight:650;cursor:pointer}.secondary{background:#26364f}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.small{font-size:13px}.value{font-size:20px;font-weight:750;margin-top:7px}
+</style></head><body><main class="wrap">
+<div class="top"><div><div class="muted">WEBLENS STUDIO</div><h1 style="margin:6px 0">หน้าสถานะระบบ</h1><div class="muted">หน้าหลังบ้านสำหรับตรวจสอบบริการและเปิด Render Dashboard</div></div><a href="/">กลับหน้าเว็บไซต์</a></div>
+<section class="card"><div class="muted">สถานะ API</div><div id="state" class="status">กำลังตรวจสอบ…</div><div id="details" class="muted small"></div><button class="secondary" id="refresh" style="margin-top:14px">ตรวจสอบอีกครั้ง</button></section>
+<div class="grid"><section class="card"><div class="muted">บริการ</div><div class="value">WebLens Studio</div><div class="small muted">Render Web Service</div></section><section class="card"><div class="muted">Region</div><div class="value">Singapore</div><div class="small muted">แผน Free</div></section></div>
+<section class="card"><h2 style="margin-top:0">จัดการหลังบ้าน</h2><p class="muted">การตั้งค่า Environment Variables, Logs, Deploy และการจัดการบริการต้องทำผ่าน Render Dashboard ซึ่งต้องเข้าสู่ระบบบัญชีเจ้าของบริการ</p><a href="https://dashboard.render.com/web/srv-dcrcg5bl550s73cd64u0" target="_blank" rel="noopener noreferrer">เปิด Render Dashboard</a></section>
+<p class="muted small">หน้านี้เป็นหน้าตรวจสอบสถานะสาธารณะ ไม่ใช่ระบบผู้ดูแลที่มีการเข้าสู่ระบบ และไม่แสดงหรือแก้ไขข้อมูลลับ</p>
+</main><script>
+async function check(){const s=document.getElementById("state"),d=document.getElementById("details");s.className="status";s.textContent="กำลังตรวจสอบ…";try{const r=await fetch("/api/health",{cache:"no-store"});const j=await r.json();if(!r.ok||!j.ok)throw Error("API ตอบกลับไม่สำเร็จ");s.classList.add("ok");s.textContent="● ออนไลน์";d.textContent="API ตอบกลับปกติ · "+j.app+" · "+j.region;}catch(e){s.classList.add("bad");s.textContent="● ไม่สามารถเชื่อมต่อ API";d.textContent=e.message;}}
+document.getElementById("refresh").addEventListener("click",check);check();
+</script></body></html>
