@@ -1,0 +1,9 @@
+{
+  "name": "weblens-studio-deploy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WebLens Studio lightweight public deployment",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
